@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Own Universe</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#fff7f8">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff7f8; color: #65485a; font-family: Arial, sans-serif; }
+button { border: none; background: #b87596; color: white; padding: 13px 18px; border-radius: 12px; cursor: pointer; font-size: 14px; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+.loginPage { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.loginCard { width: 100%; max-width: 380px; padding: 30px 22px; text-align: center; background: white; border-radius: 25px; box-shadow: 0 8px 30px #d9b7c544; }
+.loginCard h1 { color: #a56885; font-family: Georgia, serif; }
+.loginHeart { font-size: 55px; color: #c47d9d; }
+.loginCard input { width: 100%; padding: 14px; margin: 8px 0; border: 1px solid #ead5df; border-radius: 12px; font-size: 15px; }
+#loginBtn { width: 100%; margin-top: 12px; }
+.app { max-width: 600px; margin: auto; padding: 20px; }
+.top { display: flex; justify-content: space-between; align-items: center; font-size: 19px; color: #a56885; }
+.logout { background: #eee4ef; color: #76566b; }
+.welcome { margin: 25px 0; padding: 35px 15px; text-align: center; border-radius: 25px; background: linear-gradient(140deg, #f8dce6, #eee5fa); }
+.welcome h1 { font-family: Georgia, serif; font-size: 34px; }
+.welcome h1 span { color: #a56885; }
+.small { font-size: 10px; letter-spacing: 3px; }
+.names { margin-top: 20px; font-size: 17px; }
+.stars { margin-top: 20px; font-size: 20px; }
+.menu h2 { font-family: Georgia, serif; }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cards button { min-height: 125px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 7px; background: white; color: #80576d; box-shadow: 0 5px 18px #d9b7c522; }
+.cards button span { font-size: 25px; }
+.cards button small { color: #a88b9b; }
+.cards button.future { opacity: .6; }
+.quote { margin-top: 28px; padding: 22px; text-align: center; background: #f8edf3; border-radius: 20px; }
+.quote small { font-size: 10px; letter-spacing: 2px; }
+.comfortCard { margin: 22px 0; padding: 22px 18px; text-align: center; border-radius: 22px; background: linear-gradient(135deg, #fff0f5, #f1eafa); border: 1px solid #f0dce7; }
+.comfortCard h2 { margin: 0 0 8px; color: #a56885; font-family: Georgia, serif; }
+.comfortCard p { margin: 8px 0 16px; color: #8d6a7d; font-size: 13px; line-height: 1.5; }
+#comfortBtn { width: 100%; max-width: 290px; padding: 15px 18px; border-radius: 16px; background: linear-gradient(135deg, #c47d9d, #a56885); box-shadow: 0 6px 16px #c47d9d44; font-size: 15px; font-weight: bold; }
+#comfortBtn:disabled { opacity: .65; }
+#comfortToast { display: none; position: fixed; z-index: 9999; top: 18px; left: 50%; transform: translateX(-50%); width: calc(100% - 32px); max-width: 420px; padding: 16px 18px; border: 1px solid #efd5e1; border-radius: 17px; background: #fff; color: #80576d; box-shadow: 0 8px 28px #80576d33; text-align: center; font-weight: bold; line-height: 1.5; }
+#comfortToast.show { display: block; animation: toastIn .25s ease-out; }
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+#chatPage { margin-top: 25px; background: white; padding: 18px; border-radius: 22px; box-shadow: 0 5px 20px #d9b7c533; }
+.chatHead { display: flex; align-items: center; gap: 15px; }
+.chatHead h2 { margin-bottom: 5px; }
+.chatHead p { font-size: 12px; color: #a56885; overflow-wrap: anywhere; }
+.backBtn { background: #eee4ef; color: #76566b; }
+#messages { height: 330px; overflow-y: auto; background: #fff7fa; border-radius: 15px; padding: 12px; margin: 15px 0; }
+.msg { max-width: 85%; padding: 11px 14px; margin: 9px 0; border-radius: 15px; background: #f4e7f2; overflow-wrap: anywhere; }
+.msg.mine { margin-left: auto; background: #f6dce8; }
+.msg small { display: block; margin-top: 5px; font-size: 10px; color: #967b8b; }
+.sendArea { display: flex; gap: 8px; align-items: center; }
+.sendArea input { flex: 1; min-width: 0; padding: 13px; border: 1px solid #ead5df; border-radius: 12px; font-size: 14px; }
+#status, #chatStatus { font-size: 12px; color: #a56885; overflow-wrap: anywhere; }
+.reactions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+.reaction { background: #fff0f5; color: #9d5879; border: 1px solid #f2d7e3; border-radius: 20px; padding: 5px 8px; font-size: 12px; }
+footer { text-align: center; padding: 25px 0; font-size: 12px; color: #a88b9b; }
+@media (max-width: 380px) {
+  .app { padding: 14px; }
+  .welcome h1 { font-size: 29px; }
+  .sendArea { gap: 5px; }
+  .sendArea button { padding: 12px; }
+}
+</style>
+</head>
+<body>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
+
+<section id="login" class="loginPage">
+  <div class="loginCard">
+    <div class="loginHeart">♡</div>
+    <h1>Our Own Universe</h1>
+    <p>Let’s talk in our little space ❤️</p>
+    <input id="email" type="email" placeholder="Email address">
+    <input id="password" type="password" placeholder="Password">
+    <button id="loginBtn" onclick="login()">Login ♡</button>
+    <p id="status"></p>
+  </div>
+</section>
+
+<div id="comfortToast" role="status" aria-live="polite"></div>
+
+<div class="app" id="app" style="display:none;">
+  <header class="top">
+    <div class="logo">♡ Our Own Universe</div>
+    <button class="logout" onclick="logout()">Logout</button>
+  </header>
+
+  <section id="homePage">
+    <section class="welcome">
+      <p class="small">A LITTLE WORLD FOR TWO</p>
+      <h1>Welcome to<br><span>Our Universe</span> ♡</h1>
+      <p class="subtitle">Just you, me, and our little world.</p>
+      <div class="names"><span>KoKoe</span><b>♡</b><span>Chit</span></div>
+      <p>Welcome, <span id="homeUser"></span> ❤️</p>
+      <p id="homeStatus">Our little world is waiting for you.</p>
+      <div class="stars">✦　♡　✧　♡　✦</div>
+    </section>
+
+    <section class="comfortCard">
+      <h2>I'm Here for You ♡</h2>
+      <p>ပင်ပန်းနေတဲ့အခါ၊ တစ်ယောက်ယောက်ကို လိုအပ်နေတဲ့အခါ<br>ဒီခလုတ်လေးကို နှိပ်လိုက်နော်။</p>
+      <button id="comfortBtn" onclick="sendComfortCall()">🫶 I'm Here for You</button>
+      <button id="enableNotificationsBtn" onclick="enableNotifications()" style="margin-top:12px;background:#fff;color:#a56885;border:1px solid #e8cbd9;">🔔 Enable Notifications</button>
+      <p id="notificationStatus" style="font-size:12px;color:#a56885;margin:10px 0 0;"></p>
+    </section>
+
+    <section class="menu">
+      <h2>Our Little Space</h2>
+      <div class="cards">
+        <button onclick="showPage('chat')"><span>💌</span><b>Our Chat</b><small>Talk with me</small></button>
+        <button class="future" disabled><span>📷</span><b>Our Gallery</b><small>Coming soon</small></button>
+        <button class="future" disabled><span>🎙️</span><b>Voice Messages</b><small>Coming soon</small></button>
+        <button class="future" disabled><span>🌷</span><b>Memories</b><small>Coming soon</small></button>
+      </div>
+    </section>
+  </section>
+
+  <section id="chatPage" style="display:none;">
+    <div class="chatHead">
+      <button class="backBtn" onclick="showPage('home')">← Home</button>
+      <div><h2>💌 Our Chat</h2><p id="userLabel">Connecting...</p></div>
+    </div>
+    <div id="messages"></div>
+    <div class="sendArea">
+      <input id="messageInput" type="text" placeholder="Write something sweet...">
+      <button id="sendBtn" onclick="sendMessage()">Send ♡</button>
+    </div>
+    <p id="chatStatus"></p>
+    <section class="quote">
+      <p>“Let’s grow older together and never stop loving each other more.”</p>
+      <small>FOREVER OUR LITTLE UNIVERSE ♡</small>
+    </section>
+  </section>
+
+  <footer>Made with ♡ for KoKoe &amp; Chit</footer>
+</div>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDRq0Db9IOg4zxeeq1EOsdSWBQwrqp8o9g",
+  authDomain: "our-own-universe.firebaseapp.com",
+  projectId: "our-own-universe",
+  storageBucket: "our-own-universe.firebasestorage.app",
+  messagingSenderId: "517818350189",
+  appId: "1:517818350189:web:fc03ec0450e38cb466dd64"
+};
+
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+const messaging = firebase.messaging();
+
+const PUSH_API_URL = "https://our-universe-push-api.phyoepyaekyawhtun22.workers.dev";
+const VAPID_PUBLIC_KEY = "BCe12HQsdMshnZx9MWxBZOkec1KIyHVsk6K4myrVgiqs8Wad7FSHyCnS27j4svEm9bm2fxdBmoW51BPbN9DTVdg";
+
+let unsubscribeMessages = null;
+let unsubscribePresence = null;
+let firstMessageSnapshot = true;
+let comfortToastTimer = null;
+
+const COMFORT_CALL_TEXT = "__OUR_UNIVERSE_COMFORT_CALL__";
+
+async function callPushApi(action, extra = {}) {
+  const user = auth.currentUser;
+  if (!user) throw new Error("Please log in first.");
+
+  const idToken = await user.getIdToken();
+
+  const response = await fetch(PUSH_API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${idToken}`
+    },
+    body: JSON.stringify({ action, ...extra })
+  });
+
+  const result = await response.json().catch(() => ({}));
+
+  if (!response.ok || !result.success) {
+    throw new Error(result.error || `Push API error (${response.status})`);
+  }
+
+  return result;
+}
+
+async function enableNotifications() {
+  const button = document.getElementById("enableNotificationsBtn");
+  const status = document.getElementById("notificationStatus");
+
+  if (!auth.currentUser) {
+    status.textContent = "Please log in first.";
+    return;
+  }
+
+  if (!("Notification" in window) || !("serviceWorker" in navigator)) {
+    status.textContent = "This browser does not support web notifications.";
+    return;
+  }
+
+  if (!window.isSecureContext) {
+    status.textContent = "Open this website using its HTTPS address.";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "Setting up notifications...";
+
+  try {
+    const permission = await Notification.requestPermission();
+
+    if (permission !== "granted") {
+      throw new Error("Notification permission was not granted.");
+    }
+
+    const registration = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+
+    const token = await messaging.getToken({
+      vapidKey: VAPID_PUBLIC_KEY,
+      serviceWorkerRegistration: registration
+    });
+
+    if (!token) {
+      throw new Error("Could not get a notification token. Please try again.");
+    }
+
+    await callPushApi("register", { token });
+
+    status.textContent = "Notifications are enabled on this device. ♡";
+
+  } catch (error) {
+    console.error("Notification setup failed:", error);
+    status.textContent = "Setup failed: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function sendPartnerPush(body) {
+  try {
+    await callPushApi("send", { body });
+  } catch (error) {
+    console.warn("Push notification was not sent:", error);
+  }
+}
+
+messaging.onMessage(payload => {
+  const title = payload.notification?.title || "Our Own Universe 💗";
+  const body = payload.notification?.body || "You have a new message.";
+  showComfortToast(`${title}: ${body}`);
+});
+
+async function login() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const status = document.getElementById("status");
+  const button = document.getElementById("loginBtn");
+
+  if (!email || !password) {
+    status.textContent = "Please enter your email and password.";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "Logging in...";
+
+  try {
+    await auth.signInWithEmailAndPassword(email, password);
+    status.textContent = "";
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function logout() {
+  const user = auth.currentUser;
+
+  try {
+    if (user) await updateMyPresence(false);
+    await auth.signOut();
+  } catch (error) {
+    document.getElementById("status").textContent = "Logout error: " + error.message;
+  }
+}
+
+function showPage(page) {
+  const home = document.getElementById("homePage");
+  const chat = document.getElementById("chatPage");
+
+  home.style.display = "none";
+  chat.style.display = "none";
+
+  if (page === "chat") {
+    chat.style.display = "block";
+  } else {
+    home.style.display = "block";
+  }
+}
+
+auth.onAuthStateChanged(user => {
+  const loginBox = document.getElementById("login");
+  const appBox = document.getElementById("app");
+
+  if (user) {
+    loginBox.style.display = "none";
+    appBox.style.display = "block";
+
+    document.getElementById("homeUser").textContent = user.email || "Our Member";
+
+    showPage("home");
+    listenMessages();
+    listenPresence();
+    updateMyPresence(true);
+
+  } else {
+    loginBox.style.display = "flex";
+    appBox.style.display = "none";
+
+    if (unsubscribeMessages) {
+      unsubscribeMessages();
+      unsubscribeMessages = null;
+    }
+
+    if (unsubscribePresence) {
+      unsubscribePresence();
+      unsubscribePresence = null;
+    }
+  }
+});
+
+function listenMessages() {
+  if (unsubscribeMessages) unsubscribeMessages();
+
+  firstMessageSnapshot = true;
+
+  unsubscribeMessages = db.collection("shared").doc("messages").collection("items")
+    .orderBy("createdAt", "asc")
+    .onSnapshot(snapshot => {
+
+      const area = document.getElementById("messages");
+      area.innerHTML = "";
+
+      snapshot.forEach(doc => {
+        const data = doc.data();
+
+        const bubble = document.createElement("div");
+        bubble.className = "msg " + (data.uid === auth.currentUser?.uid ? "mine" : "");
+
+        const sender = document.createElement("b");
+        sender.textContent = data.sender || "Our Universe";
+
+        const message = document.createElement("div");
+        const isComfortCall = data.text === COMFORT_CALL_TEXT;
+
+        message.textContent = isComfortCall
+          ? "🫶 I'm Here for You"
+          : (data.text || "");
+
+        const time = document.createElement("small");
+        time.textContent = data.createdAt && data.createdAt.toDate
+          ? data.createdAt.toDate().toLocaleString()
+          : "Sending...";
+
+        const reactions = document.createElement("div");
+        reactions.className = "reactions";
+
+        ["❤️", "🥰", "😂", "😘", "👍"].forEach(emoji => {
+          const button = document.createElement("button");
+          button.className = "reaction";
+          button.textContent = emoji + " " + ((data.reactions || {})[emoji] || 0);
+          button.onclick = () => reactToMessage(doc.id, emoji);
+          reactions.appendChild(button);
+        });
+
+        bubble.append(sender, message, time, reactions);
+        area.appendChild(bubble);
+      });
+
+      area.scrollTop = area.scrollHeight;
+
+      if (firstMessageSnapshot) {
+        firstMessageSnapshot = false;
+      } else {
+        snapshot.docChanges().forEach(change => {
+          if (change.type !== "added") return;
+
+          const data = change.doc.data();
+
+          if (data.text !== COMFORT_CALL_TEXT) return;
+
+          const mine = data.uid === auth.currentUser?.uid;
+
+          showComfortToast(
+            mine
+              ? "ကိုကိုးတတ်လာပြီနော် ❤️"
+              : "သူက မင်းကို လိုအပ်နေပြီး ခေါ်လိုက်တယ်နော် ❤️"
+          );
+        });
+      }
+
+    }, error => {
+      document.getElementById("chatStatus").textContent = "Chat error: " + error.message;
+    });
+}
+
+function showComfortToast(message) {
+  const toast = document.getElementById("comfortToast");
+
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  if (comfortToastTimer) clearTimeout(comfortToastTimer);
+
+  comfortToastTimer = setTimeout(
+    () => toast.classList.remove("show"),
+    6500
+  );
+}
+
+async function sendComfortCall() {
+  const user = auth.currentUser;
+  const button = document.getElementById("comfortBtn");
+
+  if (!user || button.disabled) return;
+
+  button.disabled = true;
+  button.textContent = "Sending... ♡";
+
+  try {
+    await db.collection("shared").doc("messages").collection("items").add({
+      uid: user.uid,
+      sender: user.email || "Our Member",
+      text: COMFORT_CALL_TEXT,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    await sendPartnerPush("🫶 I'm Here for You");
+
+  } catch (error) {
+    showComfortToast("မပို့နိုင်သေးပါဘူး။ Internet ကို စစ်ပြီး ထပ်ကြိုးစားပေးပါနော်။");
+    console.error("Comfort call failed:", error);
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "🫶 I'm Here for You";
+  }
+}
+
+async function sendMessage() {
+  const input = document.getElementById("messageInput");
+  const status = document.getElementById("chatStatus");
+  const button = document.getElementById("sendBtn");
+
+  const messageText = input.value.trim();
+  const user = auth.currentUser;
+
+  if (!user || !messageText) return;
+
+  input.disabled = true;
+  button.disabled = true;
+
+  try {
+    await db.collection("shared").doc("messages").collection("items").add({
+      uid: user.uid,
+      sender: user.email || "Our Member",
+      text: messageText,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    await sendPartnerPush(messageText);
+
+    input.value = "";
+    status.textContent = "";
+
+  } catch (error) {
+    status.textContent = "Send failed: " + error.message;
+
+  } finally {
+    input.disabled = false;
+    button.disabled = false;
+    input.focus();
+  }
+}
+
+document.getElementById("messageInput").addEventListener("keydown", event => {
+  if (event.key === "Enter") sendMessage();
+});
+
+function listenPresence() {
+  if (unsubscribePresence) unsubscribePresence();
+
+  unsubscribePresence = db.collection("shared").doc("presence").collection("users")
+    .onSnapshot(snapshot => {
+
+      const status = document.getElementById("userLabel");
+      const users = {};
+
+      snapshot.forEach(doc => {
+        users[doc.id] = doc.data();
+      });
+
+      const current = auth.currentUser;
+      if (!current) return;
+
+      const otherUser = Object.entries(users).find(
+        ([uid]) => uid !== current.uid
+      );
+
+      let online = false;
+
+      if (otherUser) {
+        const partner = otherUser[1];
+
+        online = partner.online === true &&
+          partner.lastSeen &&
+          Date.now() - partner.lastSeen.toMillis() < 90000;
+      }
+
+      status.textContent =
+        (current.email || "You") +
+        (online ? " · 🟢 Partner Online" : " · ⚪ Partner Offline");
+
+    }, error => {
+      document.getElementById("chatStatus").textContent =
+        "Presence error: " + error.message;
+    });
+}
+
+async function updateMyPresence(online) {
+  const user = auth.currentUser;
+  if (!user) return;
+
+  try {
+    await db.collection("shared").doc("presence").collection("users").doc(user.uid).set({
+      online: online,
+      lastSeen: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+
+  } catch (error) {
+    console.error("Presence update failed:", error);
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (auth.currentUser) {
+    updateMyPresence(!document.hidden);
+  }
+});
+
+async function reactToMessage(messageId, emoji) {
+  const user = auth.currentUser;
+  if (!user) return;
+
+  const messageRef = db.collection("shared").doc("messages").collection("items").doc(messageId);
+
+  try {
+    await db.runTransaction(async transaction => {
+      const doc = await transaction.get(messageRef);
+
+      if (!doc.exists) return;
+
+      const data = doc.data();
+      const reactions = { ...(data.reactions || {}) };
+      const users = { ...(data.reactionUsers || {}) };
+
+      const previous = users[user.uid];
+
+      if (previous === emoji) return;
+
+      if (previous) {
+        reactions[previous] = Math.max(0, (reactions[previous] || 0) - 1);
+      }
+
+      reactions[emoji] = (reactions[emoji] || 0) + 1;
+      users[user.uid] = emoji;
+
+      transaction.update(messageRef, {
+        reactions: reactions,
+        reactionUsers: users
+      });
+    });
+
+  } catch (error) {
+    document.getElementById("chatStatus").textContent =
+      "Reaction failed: " + error.message;
+  }
+}
+</script>
+</body>
+</html>
