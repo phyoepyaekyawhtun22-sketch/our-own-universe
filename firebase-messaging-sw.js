@@ -17,25 +17,31 @@ firebase.initializeApp({
 
 const messaging = firebase.messaging();
 
+// Background notification
 messaging.onBackgroundMessage((payload) => {
   const title =
     payload.notification?.title || "Our Own Universe";
 
   const options = {
-    body: payload.notification?.body || "စာအသစ်လေး ရောက်နေပါတယ် 💗",
-    icon: "/icon-192.png",
+    body:
+      payload.notification?.body ||
+      "စာအသစ်လေး ရောက်နေပါတယ် 💗",
+
+    icon: "/our-own-universe/icon-192.png",
+
     data: {
-      url: "/"
+      url: "/our-own-universe/"
     }
   };
 
   self.registration.showNotification(title, options);
 });
 
+// Notification click
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
 
   event.waitUntil(
-    clients.openWindow("/")
+    clients.openWindow("/our-own-universe/")
   );
 });
